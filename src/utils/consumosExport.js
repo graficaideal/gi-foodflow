@@ -1,7 +1,7 @@
 import { valorDe, eur } from './precos.js'
 
 export const HEADERS = ['Nº', 'Nome', 'Almoços', 'Jantares', 'Total', 'Valor (€)']
-const VALOR = 5   // coluna do valor: número, ou '' sem preços definidos
+const VALOR = 5   // coluna do valor (só no Excel): número, ou '' sem preços definidos
 const NUM = 2   // colunas a partir desta são numéricas
 
 const dmy = s => s.split('-').reverse().join('/')
@@ -47,7 +47,7 @@ export const agruparPorFuncionario = sorted => {
 export const exportSummary = ({fStart, fEnd, fMeal, fEstado, q, stats}) => [
   `Período: ${fStart ? dmy(fStart) : '…'} a ${fEnd ? dmy(fEnd) : '…'}`,
   `Refeição: ${fMeal === 'A' ? 'Almoço' : fMeal === 'J' ? 'Jantar' : 'Todas'} · Estado: ${fEstado === 'C' ? 'Consumidos' : fEstado === 'N' ? 'Não consumidos' : 'Todos'}${q?.trim() ? ` · Pesquisa: "${q.trim()}"` : ''}`,
-  `${stats.total} consumos · ${stats.a} almoços · ${stats.j} jantares · ${stats.funcionarios} funcionários · ${stats.visitantes} visitantes`,
+  `${stats.total} consumos · ${stats.a} almoços · ${stats.j} jantares · ${stats.funcionarios} funcionários · ${stats.visitantes} visitantes · ${stats.naoConsumidos} não consumidos`,
   ...(stats.valor === undefined ? [] : [`Valor a faturar: ${eur(stats.valor)}${stats.semPreco ? ` (${stats.semPreco} refeições sem preço definido não incluídas)` : ''}`]),
 ]
 
@@ -66,7 +66,7 @@ export const printHtml = (rows, summary) => `<!DOCTYPE html><html><head><meta ch
   <h1>FoodFlow · Consumos por funcionário</h1>
   ${summary.map(s => `<div class="meta">${esc(s)}</div>`).join('')}
   <table>
-    <thead><tr>${HEADERS.map((h, i) => `<th${i >= NUM ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead>
-    <tbody>${rows.map((r, ri) => `<tr${ri === rows.length - 1 ? ' class="total"' : ''}>${r.map((v, i) => `<td${i >= NUM ? ' class="n"' : ''}>${esc(i === VALOR && v !== '' ? eur(v) : v)}</td>`).join('')}</tr>`).join('')}</tbody>
+    <thead><tr>${HEADERS.slice(0, VALOR).map((h, i) => `<th${i >= NUM ? ' class="n"' : ''}>${h}</th>`).join('')}</tr></thead>
+    <tbody>${rows.map((r, ri) => `<tr${ri === rows.length - 1 ? ' class="total"' : ''}>${r.slice(0, VALOR).map((v, i) => `<td${i >= NUM ? ' class="n"' : ''}>${esc(v)}</td>`).join('')}</tr>`).join('')}</tbody>
   </table>
 </body></html>`

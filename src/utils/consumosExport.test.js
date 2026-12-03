@@ -47,21 +47,24 @@ test('exportRows: com preços, valor por linha ao preço do dia de cada refeiç�
 })
 
 test('exportSummary: linha do valor só com preços, com aviso das refeições sem preço', () => {
-  const stats = {total:3, a:3, j:0, funcionarios:1, visitantes:0}
+  const stats = {total:3, a:3, j:0, funcionarios:1, visitantes:0, naoConsumidos:0}
   assert.equal(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', stats}).length, 3)
   assert.match(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', stats:{...stats, valor:16.5, semPreco:0}})[3], /^Valor a faturar: 16,50\s€$/)
   assert.match(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', stats:{...stats, valor:5, semPreco:2}})[3], /2 refeições sem preço/)
 })
 
-test('printHtml: valor formatado em euros', () => {
-  assert.match(printHtml(exportRows([c('1', 'Ana', 'A', {data:'2026-11-02'})], [{desde:'2026-11-01', valor:'5.50'}]), []), /5,50\s€/)
+test('printHtml: sem a coluna do valor (só vai no Excel)', () => {
+  const html = printHtml(exportRows([c('1', 'Ana', 'A', {data:'2026-11-02'})], [{desde:'2026-11-01', valor:'5.50'}]), [])
+  assert.doesNotMatch(html, /Valor|€|5[.,]5/)
+  assert.equal((html.match(/<th[ >]/g) || []).length, 5)
+  assert.equal((html.match(/<td[ >]/g) || []).length, 10)   // Ana + TOTAL
 })
 
 test('exportSummary: período, refeição, estado e totais; datas vazias não rebentam', () => {
   const stats = {total:5, a:1, j:4, funcionarios:1, visitantes:4, naoConsumidos:2}
   const s = exportSummary({fStart:'2026-10-01', fEnd:'2026-10-31', fMeal:'J', fEstado:'N', stats})
   assert.deepEqual(s.slice(0, 2), ['Período: 01/10/2026 a 31/10/2026', 'Refeição: Jantar · Estado: Não consumidos'])
-  assert.doesNotMatch(s[2], /não consumidos/)
+  assert.match(s[2], / · 4 visitantes · 2 não consumidos$/)
   assert.match(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', stats})[0], /…/)
 })
 
@@ -72,7 +75,7 @@ test('printHtml: escapa HTML dos nomes e destaca a linha TOTAL', () => {
 })
 
 test('exportSummary: indica a pesquisa quando há texto', () => {
-  const stats = {total:0, a:0, j:0, funcionarios:0, visitantes:0}
+  const stats = {total:0, a:0, j:0, funcionarios:0, visitantes:0, naoConsumidos:0}
   assert.match(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', q:' joao ', stats})[1], / · Pesquisa: "joao"$/)
   assert.doesNotMatch(exportSummary({fStart:'', fEnd:'', fMeal:'', fEstado:'', q:'', stats})[1], /Pesquisa/)
 })
