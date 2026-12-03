@@ -6,6 +6,7 @@ import Avatar from '../../components/Avatar'
 import PratoTag from '../../components/PratoTag'
 import Icon from '../../components/Icon'
 import KpiLine from '../../components/KpiLine'
+import PrintPreview from '../../components/PrintPreview'
 import { PeriodFilter, SearchInput, pill } from '../../components/Filters'
 import { HEADERS, agruparPorFuncionario, exportRows, exportSummary, printHtml } from '../../utils/consumosExport'
 import { valorDe, eur } from '../../utils/precos'
@@ -19,6 +20,7 @@ export default function SecConsumos({consumos, visitantes=[], funcionarios, emen
   const [q,      setQ]      = useState('')
   const [fEstado,setFEstado]= useState('')   // '' | 'C' consumidos | 'N' não consumidos (automatico)
   const [abertos,setAbertos]= useState([])   // chaves dos grupos expandidos
+  const [preview,setPreview]= useState(null) // HTML do documento em pré-visualização
   const alternar = key => setAbertos(a => a.includes(key) ? a.filter(k => k !== key) : [...a, key])
 
   const enriched = consumos.map(c => {
@@ -75,14 +77,7 @@ export default function SecConsumos({consumos, visitantes=[], funcionarios, emen
 
   const exportar = async formato => {
     const rows = exportRows(sorted, precos), summary = exportSummary({fStart,fEnd,fMeal,fEstado,q,stats})
-    if (formato === 'pdf') {
-      const win = window.open('', '_blank')
-      if (!win) return
-      win.document.write(printHtml(rows, summary)); win.document.close()
-      win.onafterprint = () => win.close()
-      win.focus(); win.print()
-      return
-    }
+    if (formato === 'pdf') return setPreview(printHtml(rows, summary))
     const XLSX = await import('xlsx')   // ponytail: carregado só ao exportar (~400 KB)
     const ws = XLSX.utils.aoa_to_sheet([...summary.map(s => [s]), [], HEADERS, ...rows])
     ws['!cols'] = [6, 30, 10, 10, 8, 12].map(wch => ({wch}))
@@ -187,6 +182,7 @@ export default function SecConsumos({consumos, visitantes=[], funcionarios, emen
         </div>
       </div>
 
+      {preview && <PrintPreview html={preview} width="182mm" margin="14mm" onClose={() => setPreview(null)}/>}
     </div>
   )
 }
