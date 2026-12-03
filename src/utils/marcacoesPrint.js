@@ -50,6 +50,7 @@ export const marcacoesHtml = ({rows, refeicao, detalhada, periodoLabel, agora = 
       th,td { text-align:left; padding:2px 0; vertical-align:top; }
       th:first-child,td:first-child { width:22px; }
       .total { font-weight:bold; margin-top:6px; }
+      table.totais td:first-child { width:auto; }
       table.totais td.num { text-align:right; font-weight:700; }
     </style></head><body>
       <div class="titulo">FOODFLOW</div>

@@ -51,3 +51,7 @@ test('marcacoesHtml: escapa HTML nos nomes e pratos', () => {
 test('marcacoesHtml: sem marcações o total geral é 0', () => {
   for (const refeicao of ['ambos', 'A']) assert.match(html([], {refeicao}), /TOTAL GERAL<\/strong><\/td><td class="num"><strong>0</)
 })
+
+test('marcacoesHtml: nos totais, o nome do prato não herda a largura da coluna Nº', () => {
+  assert.match(html(ROWS), /table\.totais td:first-child \{ width:auto; \}/)
+})
