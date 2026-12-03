@@ -76,8 +76,10 @@ export default function SecConsumos({consumos, visitantes=[], funcionarios, emen
   const valorGrupo = g => comValor ? ` · ${eur(valorDe(precos, g.itens).valor)}` : ''
 
   const exportar = async formato => {
-    const rows = exportRows(sorted, precos), summary = exportSummary({fStart,fEnd,fMeal,fEstado,q,stats})
-    if (formato === 'pdf') return setPreview(printHtml(rows, summary))
+    const pdf = formato === 'pdf'   // o PDF não leva valores: nem a coluna nem a linha "Valor a faturar"
+    const rows = exportRows(sorted, precos)
+    const summary = exportSummary({fStart,fEnd,fMeal,fEstado,q,stats:pdf ? {...stats, valor:undefined} : stats})
+    if (pdf) return setPreview(printHtml(rows, summary))
     const XLSX = await import('xlsx')   // ponytail: carregado só ao exportar (~400 KB)
     const ws = XLSX.utils.aoa_to_sheet([...summary.map(s => [s]), [], HEADERS, ...rows])
     ws['!cols'] = [6, 30, 10, 10, 8, 12].map(wch => ({wch}))
